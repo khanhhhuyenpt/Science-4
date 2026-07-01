@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔬 Science Explorer Mission – Grade 4</title>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --sky: #1A6EBF;
+  --sky-light: #3B9DDD;
+  --sky-pale: #E8F4FD;
+  --leaf: #2D9E6B;
+  --leaf-light: #4CC490;
+  --leaf-pale: #E6F7F0;
+  --sun: #F5A623;
+  --sun-light: #FFD166;
+  --sun-pale: #FFF8E8;
+  --coral: #E84D4D;
+  --coral-light: #FF7A7A;
+  --coral-pale: #FDEAEA;
+  --purple: #7C3AED;
+  --purple-light: #A78BFA;
+  --purple-pale: #F3EFFE;
+  --ink: #1A1A2E;
+  --ink-mid: #3D405B;
+  --ink-soft: #6B7280;
+  --white: #FFFFFF;
+  --off-white: #F8FAFC;
+  --border: #E2E8F0;
+
+  --font-display: 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Segoe UI', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --shadow-card: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-hover: 0 8px 28px rgba(0,0,0,0.15);
+  --transition: all 0.25s cubic-bezier(.4,0,.2,1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--off-white);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== HERO / INTRO ===== */
+#screen-intro {
+  background: linear-gradient(135deg, #0F2952 0%, #1A6EBF 50%, #2D9E6B 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+  position: relative;
+  overflow: hidden;
+}
+#screen-intro::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.intro-stars {
+  font-size: 56px;
+  margin-bottom: 16px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.intro-title {
+  font-size: clamp(28px,5vw,52px);
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -1px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  margin-bottom: 8px;
+}
+.intro-sub {
+  font-size: clamp(16px,2.5vw,22px);
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 8px;
+}
+.intro-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
+  color: white;
+  border-radius: 40px;
+  padding: 6px 20px;
+  font-size: 14px;
+  margin-bottom: 32px;
+  backdrop-filter: blur(10px);
+}
+.mission-cards-intro {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.mission-card-intro {
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  color: white;
+  text-align: center;
+  min-width: 160px;
+  backdrop-filter: blur(8px);
+  transition: var(--transition);
+}
+.mission-card-intro:hover { background: rgba(255,255,255,0.2); transform: translateY(-4px); }
+.mission-card-intro .mi { font-size: 36px; margin-bottom: 8px; }
+.mission-card-intro .mt { font-size: 13px; font-weight: 700; opacity: 0.9; }
+
+.btn-start {
+  background: var(--sun);
+  color: var(--ink);
+  border: none;
+  border-radius: 50px;
+  padding: 18px 48px;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(245,166,35,0.5);
+  position: relative;
+  z-index:1;
+}
+.btn-start:hover { background: var(--sun-light); transform: scale(1.05); box-shadow: 0 8px 30px rgba(245,166,35,0.6); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar-wrap {
+  background: var(--white);
+  padding: 12px 24px;
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.progress-label { font-size: 13px; font-weight: 700; color: var(--ink-mid); white-space: nowrap; }
+.progress-track {
+  flex: 1;
+  height: 12px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky), var(--leaf));
+  border-radius: 8px;
+  transition: width 0.6s ease;
+}
+.score-display {
+  background: var(--sun-pale);
+  border: 2px solid var(--sun);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.badges-wrap { display: flex; gap: 4px; }
+.badge-slot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px dashed var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: var(--transition);
+  background: var(--off-white);
+}
+.badge-slot.earned {
+  border: 2px solid var(--sun);
+  background: var(--sun-pale);
+  animation: badgePop 0.5s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes badgePop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ===== SECTION CONTAINERS ===== */
+.section-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  width: 100%;
+}
+
+/* ===== MISSION HEADER ===== */
+.mission-header {
+  border-radius: var(--radius-xl);
+  padding: 32px 36px;
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+  color: white;
+}
+.mission-header.m1 { background: linear-gradient(135deg, #1A6EBF, #0F4C8A); }
+.mission-header.m2 { background: linear-gradient(135deg, #2D9E6B, #1B6B45); }
+.mission-header.m3 { background: linear-gradient(135deg, #E84D4D, #A02020); }
+.mission-header.final { background: linear-gradient(135deg, #7C3AED, #4C1D95); }
+.mission-header .mh-icon { font-size: 48px; margin-bottom: 8px; display: block; }
+.mission-header .mh-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 4px; }
+.mission-header .mh-title { font-size: clamp(22px,4vw,36px); font-weight: 900; margin-bottom: 8px; }
+.mission-header .mh-desc { font-size: 16px; opacity: 0.9; max-width: 600px; }
+
+/* ===== INQUIRY BOXES ===== */
+.inquiry-box {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid transparent;
+}
+.inquiry-box.sky { border-color: var(--sky-light); }
+.inquiry-box.leaf { border-color: var(--leaf-light); }
+.inquiry-box.sun { border-color: var(--sun); }
+.inquiry-box.coral { border-color: var(--coral-light); }
+.inquiry-box.purple { border-color: var(--purple-light); }
+
+.inquiry-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sky-pale);
+  color: var(--sky);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.inquiry-label.leaf { background: var(--leaf-pale); color: var(--leaf); }
+.inquiry-label.sun { background: var(--sun-pale); color: #9B6000; }
+.inquiry-label.coral { background: var(--coral-pale); color: var(--coral); }
+.inquiry-label.purple { background: var(--purple-pale); color: var(--purple); }
+
+.inquiry-question {
+  font-size: clamp(20px,3vw,28px);
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+.inquiry-text { font-size: 17px; color: var(--ink-mid); line-height: 1.7; }
+
+/* ===== WARM UP ===== */
+#warmup-area {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  color: white;
+  text-align: center;
+  margin-bottom: 32px;
+}
+#warmup-area h2 { font-size: 28px; margin-bottom: 8px; }
+#warmup-area p { opacity: 0.8; margin-bottom: 28px; font-size: 17px; }
+.bone-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.bone-btn {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.bone-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-4px); }
+.bone-btn.correct { background: rgba(45,158,107,0.4); border-color: var(--leaf-light); }
+.bone-btn.wrong { background: rgba(232,77,77,0.3); border-color: var(--coral-light); }
+.bone-emoji { font-size: 32px; }
+#warmup-feedback {
+  background: rgba(255,255,255,0.1);
+  border-radius: var(--radius-md);
+  padding: 16px 24px;
+  font-size: 16px;
+  display: none;
+}
+
+/* ===== ARM SIMULATION ===== */
+#arm-sim-container {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid var(--sky-light);
+  margin-bottom: 24px;
+  text-align: center;
+}
+#arm-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.arm-svg-container { position: relative; width: 260px; height: 280px; }
+#arm-svg { width: 260px; height: 280px; }
+.muscle-label {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.muscle-label.a { top: 40px; left: 20px; background: #FFD166; color: #333; }
+.muscle-label.b { bottom: 80px; right: 10px; background: #A78BFA; color: #333; }
+
+.sim-info-panel {
+  background: var(--sky-pale);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  max-width: 280px;
+  text-align: left;
+}
+.sim-info-panel h4 { font-size: 16px; font-weight: 800; margin-bottom: 12px; color: var(--sky); }
+.muscle-state { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+.muscle-state:last-child { border-bottom: none; }
+.state-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.state-tag.contracted { background: #FFD166; color: #7A5000; }
+.state-tag.relaxed { background: var(--purple-pale); color: var(--purple); }
+
+.arm-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.arm-btn {
+  padding: 14px 32px;
+  border-radius: 50px;
+  border: none;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.arm-btn.bend { background: var(--sky); color: white; }
+.arm-btn.bend:hover { background: var(--sky-light); transform: scale(1.04); }
+.arm-btn.straight { background: var(--leaf); color: white; }
+.arm-btn.straight:hover { background: var(--leaf-light); transform: scale(1.04); }
+
+/* ===== DISCOVERY MOMENT ===== */
+.discovery-moment {
+  background: linear-gradient(135deg, var(--sun-pale), #FFF3CC);
+  border: 3px solid var(--sun);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  margin: 24px 0;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.discovery-icon { font-size: 48px; flex-shrink: 0; }
+.discovery-moment h3 { font-size: 22px; font-weight: 800; color: #7A5000; margin-bottom: 8px; }
+.discovery-moment p { font-size: 16px; color: var(--ink-mid); line-height: 1.6; }
+.discovery-moment.hidden { display: none; }
+
+/* ===== PREDICTION TASKS ===== */
+.prediction-task {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.prediction-task h4 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
+.pred-options { display: flex; gap: 12px; flex-wrap: wrap; }
+.pred-btn {
+  padding: 12px 22px;
+  border-radius: 40px;
+  border: 2px solid var(--border);
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--ink-mid);
+}
+.pred-btn:hover { border-color: var(--sky); color: var(--sky); background: var(--sky-pale); }
+.pred-btn.correct { border-color: var(--leaf); background: var(--leaf-pale); color: var(--leaf); }
+.pred-btn.wrong { border-color: var(--coral); background: var(--coral-pale); color: var(--coral); }
+.pred-feedback { margin-top: 12px; font-size: 15px; display: none; padding: 10px 16px; border-radius: var(--radius-sm); }
+.pred-feedback.correct { background: var(--leaf-pale); color: var(--leaf); display: block; }
+.pred-feedback.wrong { background: var(--coral-pale); color: var(--coral); display: block; }
+
+/* ===== HEALTH CHALLENGE ===== */
+.health-scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.health-card {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.health-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.health-card .hc-icon { font-size: 40px; margin-bottom: 12px; }
+.health-card .hc-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.health-card .hc-result { font-size: 13px; color: var(--ink-soft); display: none; }
+.health-card.shown .hc-result { display: block; }
+.health-card.good { border-color: var(--leaf); background: var(--leaf-pale); }
+.health-card.neutral { border-color: var(--sun); background: var(--sun-pale); }
+.health-card.bad { border-color: var(--coral); background: var(--coral-pale); }
+
+/* ===== MISSION 2 - ANIMAL ===== */
+.mystery-animals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.animal-card {
+  background: var(--white);
+  border: 3px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.animal-card:hover { transform: scale(1.05); box-shadow: var(--shadow-hover); }
+.animal-card.selected { border-color: var(--sky); background: var(--sky-pale); }
+.animal-card.classified { border-color: var(--leaf); background: var(--leaf-pale); }
+.animal-emoji { font-size: 44px; display: block; margin-bottom: 8px; }
+.animal-name { font-size: 14px; font-weight: 700; color: var(--ink-mid); }
+.animal-badge {
+  position: absolute; top: -8px; right: -8px;
+  background: var(--sky); color: white;
+  border-radius: 50%; width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+  display: none;
+}
+.animal-card.classified .animal-badge { display: flex; }
+
+/* ===== IDENTIFICATION KEY ===== */
+.id-key-container {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border);
+  padding: 28px;
+  margin: 20px 0;
+}
+.key-question {
+  background: var(--sky-pale);
+  border: 2px solid var(--sky-light);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sky);
+  text-align: center;
+}
+.key-branches {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.key-branch {
+  flex: 1;
+  min-width: 200px;
+  background: var(--off-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.key-branch:hover { border-color: var(--sky); background: var(--sky-pale); }
+.key-branch h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.key-branch p { font-size: 14px; color: var(--ink-soft); }
+.key-branch.yes { border-color: var(--leaf); }
+.key-branch.no { border-color: var(--coral); }
+.key-answer {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  margin-top: 8px;
+}
+.key-answer.vertebrate { background: var(--leaf-pale); color: var(--leaf); }
+.key-answer.invertebrate { background: var(--coral-pale); color: var(--coral); }
+
+/* ===== CLASSIFICATION CHALLENGE ===== */
+.classify-arena {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 20px 0;
+}
+.classify-zone {
+  border: 3px dashed var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  min-height: 180px;
+  transition: var(--transition);
+}
+.classify-zone.vertebrate { border-color: var(--leaf); background: var(--leaf-pale); }
+.classify-zone.invertebrate { border-color: var(--coral); background: var(--coral-pale); }
+.zone-label { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+.zone-items { display: flex; flex-wrap: wrap; gap: 8px; min-height: 80px; }
+.zone-animal-chip {
+  background: white;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+  animation: chipIn 0.3s ease;
+  border: 2px solid var(--border);
+}
+@keyframes chipIn { from { opacity:0; transform:scale(0.7); } to { opacity:1; transform:scale(1); } }
+
+.classify-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.classify-btn {
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: 2px solid var(--border);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.classify-btn:hover { transform: scale(1.05); box-shadow: var(--shadow-hover); }
+.classify-btn.placed { opacity: 0.4; pointer-events: none; }
+
+/* ===== MISSION 3 - DISEASE ===== */
+.classroom-story {
+  background: linear-gradient(135deg, #1A1A2E, #2D1B4E);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  color: white;
+  margin-bottom: 24px;
+}
+.classroom-story h3 { font-size: 24px; font-weight: 800; margin-bottom: 16px; }
+.classroom-story p { font-size: 16px; opacity: 0.9; line-height: 1.7; margin-bottom: 12px; }
+.sick-counter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.1);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 16px;
+}
+.sick-icon { font-size: 32px; }
+.sick-bar-wrap { flex:1; }
+.sick-bar-label { font-size: 13px; margin-bottom: 6px; opacity: 0.8; }
+.sick-bar {
+  height: 14px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sick-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #F5A623, #E84D4D);
+  border-radius: 8px;
+  transition: width 0.8s ease;
+}
+.sick-count { font-size: 24px; font-weight: 800; min-width: 60px; text-align: right; }
+
+.behaviour-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.behaviour-card {
+  background: var(--white);
+  border: 3px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.behaviour-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.behaviour-card .bc-icon { font-size: 38px; margin-bottom: 10px; }
+.behaviour-card .bc-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+.behaviour-card .bc-effect { font-size: 12px; color: var(--ink-soft); display: none; }
+.behaviour-card.revealed .bc-effect { display: block; }
+.behaviour-card.spreads { border-color: var(--coral); }
+.behaviour-card.protects { border-color: var(--leaf); }
+.behaviour-card.spreads.revealed { background: var(--coral-pale); }
+.behaviour-card.protects.revealed { background: var(--leaf-pale); }
+
+.medicine-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 20px 0;
+}
+.medicine-scenario {
+  border: 3px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  background: var(--white);
+}
+.medicine-scenario h4 { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
+.medicine-scenario.good { border-color: var(--leaf); background: var(--leaf-pale); }
+.medicine-scenario.bad { border-color: var(--coral); background: var(--coral-pale); }
+.scenario-fact { font-size: 15px; color: var(--ink-mid); margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start; }
+.scenario-fact::before { content: '→'; font-weight: 800; flex-shrink: 0; }
+
+/* ===== NAVIGATION ===== */
+.nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.btn-nav {
+  padding: 14px 32px;
+  border-radius: 50px;
+  border: none;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-nav.primary { background: var(--sky); color: white; }
+.btn-nav.primary:hover { background: var(--sky-light); transform: scale(1.03); }
+.btn-nav.secondary { background: var(--white); color: var(--ink-mid); border: 2px solid var(--border); }
+.btn-nav.secondary:hover { border-color: var(--sky); color: var(--sky); }
+.btn-nav.success { background: var(--leaf); color: white; }
+.btn-nav.success:hover { background: var(--leaf-light); }
+.btn-nav:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+/* ===== FINAL CHALLENGE ===== */
+.challenge-q {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  transition: var(--transition);
+}
+.challenge-q.answered { border-color: var(--leaf); }
+.challenge-q.wrong-ans { border-color: var(--coral); }
+.q-number {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+.q-text {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+.q-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.q-opt {
+  padding: 12px 18px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: var(--transition);
+  color: var(--ink-mid);
+}
+.q-opt:hover:not(:disabled) { border-color: var(--sky); background: var(--sky-pale); color: var(--sky); }
+.q-opt:disabled { cursor: default; }
+.q-opt.correct { border-color: var(--leaf); background: var(--leaf-pale); color: var(--leaf); }
+.q-opt.wrong { border-color: var(--coral); background: var(--coral-pale); color: var(--coral); }
+.q-feedback { margin-top: 12px; font-size: 15px; padding: 10px 16px; border-radius: var(--radius-sm); display: none; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: var(--leaf-pale); color: var(--leaf); }
+.q-feedback.no { background: var(--coral-pale); color: var(--coral); }
+
+/* DRAG DROP */
+.drag-drop-area {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.drag-pool { flex: 1; min-width: 200px; }
+.drag-pool-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.drag-items { display: flex; flex-wrap: wrap; gap: 8px; min-height: 50px; }
+.drag-item {
+  padding: 8px 16px;
+  background: var(--sky-pale);
+  border: 2px solid var(--sky-light);
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+}
+.drag-item:hover { background: var(--sky); color: white; transform: scale(1.05); }
+.drag-item.placed { opacity: 0.4; pointer-events: none; }
+.drop-zones { display: flex; gap: 12px; flex-wrap: wrap; }
+.drop-zone {
+  flex: 1;
+  min-width: 150px;
+  min-height: 60px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: var(--transition);
+}
+.drop-zone.active { border-color: var(--sky); background: var(--sky-pale); }
+.drop-zone-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: center; }
+.dropped-item {
+  padding: 6px 14px;
+  background: var(--white);
+  border: 2px solid var(--leaf);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--leaf);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.dropped-item:hover { background: var(--coral-pale); border-color: var(--coral); color: var(--coral); }
+
+/* SORT AREA */
+.sort-area { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.sort-bin {
+  flex: 1;
+  min-width: 180px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  min-height: 120px;
+}
+.sort-bin-label { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.sort-bin.vert { border-color: var(--leaf); background: var(--leaf-pale); }
+.sort-bin.invert { border-color: var(--coral); background: var(--coral-pale); }
+.sort-items-pool { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.sort-item {
+  padding: 8px 16px;
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: var(--transition);
+}
+.sort-item:hover { border-color: var(--sky); transform: scale(1.04); }
+.sort-item.sorted { opacity: 0.3; pointer-events: none; }
+.sorted-chip {
+  padding: 4px 12px;
+  background: white;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+  margin: 3px;
+  border: 2px solid var(--leaf);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.sort-bin.invert .sorted-chip { border-color: var(--coral); }
+.sorted-chip:hover { opacity: 0.7; }
+
+/* RESULTS SCREEN */
+#screen-results {
+  background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+}
+.results-trophy { font-size: 80px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+.results-title { font-size: clamp(28px,5vw,48px); font-weight: 900; color: white; margin-bottom: 8px; }
+.results-sub { font-size: 20px; color: rgba(255,255,255,0.8); margin-bottom: 32px; }
+.score-big {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-xl);
+  padding: 32px 48px;
+  margin-bottom: 32px;
+  display: inline-block;
+}
+.score-num { font-size: 72px; font-weight: 900; color: var(--sun-light); line-height: 1; }
+.score-den { font-size: 28px; color: rgba(255,255,255,0.6); }
+.score-label { font-size: 16px; color: rgba(255,255,255,0.7); margin-top: 8px; }
+.badges-earned {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.badge-result {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  min-width: 120px;
+}
+.badge-result .br-icon { font-size: 40px; margin-bottom: 8px; }
+.badge-result .br-name { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.8); }
+.btn-restart {
+  background: var(--sun);
+  color: var(--ink);
+  border: none;
+  border-radius: 50px;
+  padding: 16px 40px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-restart:hover { background: var(--sun-light); transform: scale(1.05); }
+
+/* ===== UTILITY ===== */
+.text-center { text-align: center; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mt-32 { margin-top: 32px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.hidden { display: none !important; }
+.fade-in { animation: fadeIn 0.5s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* Section sub-labels */
+.section-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.step-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--sky);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.step-dot.leaf { background: var(--leaf); }
+.step-dot.coral { background: var(--coral); }
+.step-dot.purple { background: var(--purple); }
+.step-dot.sun { background: var(--sun); color: var(--ink); }
+.step-text { font-size: 18px; font-weight: 700; color: var(--ink); }
+
+/* Info pill */
+.info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sky-pale);
+  border: 1.5px solid var(--sky-light);
+  border-radius: 30px;
+  padding: 6px 16px;
+  font-size: 14px;
+  color: var(--sky);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.info-pill.leaf { background: var(--leaf-pale); border-color: var(--leaf-light); color: var(--leaf); }
+.info-pill.coral { background: var(--coral-pale); border-color: var(--coral-light); color: var(--coral); }
+
+/* Two col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 600px) {
+  .two-col, .medicine-compare, .classify-arena { grid-template-columns: 1fr; }
+}
+
+/* Sub heading */
+.sub-heading {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 28px 0 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sub-heading::before {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 22px;
+  background: var(--sky);
+  border-radius: 2px;
+}
+.sub-heading.leaf::before { background: var(--leaf); }
+.sub-heading.coral::before { background: var(--coral); }
+.sub-heading.purple::before { background: var(--purple); }
+
+/* Step complete button */
+.step-complete-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--leaf), var(--leaf-light));
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 20px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.step-complete-btn:hover { transform: scale(1.02); box-shadow: var(--shadow-hover); }
+.step-complete-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Fact box */
+.fact-box {
+  background: var(--purple-pale);
+  border-left: 5px solid var(--purple);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 16px;
+  color: var(--ink-mid);
+}
+.fact-box strong { color: var(--purple); }
+
+/* Scrollable quiz */
+#final-quiz-wrap { max-height: 70vh; overflow-y: auto; padding-right: 8px; }
+#final-quiz-wrap::-webkit-scrollbar { width: 6px; }
+#final-quiz-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== INTRO SCREEN ===================== -->
+<div id="screen-intro" class="screen active">
+  <div style="position:relative;z-index:1;max-width:800px;margin:0 auto;">
+    <div class="intro-stars">🔬</div>
+    <div class="intro-title">Science Explorer Mission</div>
+    <div class="intro-sub">Grade 4 · Living Things</div>
+    <div class="intro-badge">🌟 Cambridge Primary Science · CLIL · Grade 4</div>
+    <div class="mission-cards-intro">
+      <div class="mission-card-intro">
+        <div class="mi">💪</div>
+        <div class="mt">Mission 1<br>How Do We Move?</div>
+      </div>
+      <div class="mission-card-intro">
+        <div class="mi">🦎</div>
+        <div class="mt">Mission 2<br>Animal Detective</div>
+      </div>
+      <div class="mission-card-intro">
+        <div class="mi">🦠</div>
+        <div class="mt">Mission 3<br>Disease Hunter Lab</div>
+      </div>
+      <div class="mission-card-intro">
+        <div class="mi">🏆</div>
+        <div class="mt">Final Challenge<br>Science Explorer</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startMission()">🚀 Begin Your Mission!</button>
+  </div>
+</div>
+
+<!-- ===================== WARM UP ===================== -->
+<div id="screen-warmup" class="screen">
+  <div class="progress-bar-wrap">
+    <span class="progress-label">🔬 Science Explorer</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+    <div class="score-display">⭐ <span id="score-display">0</span> pts</div>
+    <div class="badges-wrap">
+      <div class="badge-slot" id="badge-1" title="Mission 1 Badge">💪</div>
+      <div class="badge-slot" id="badge-2" title="Mission 2 Badge">🦎</div>
+      <div class="badge-slot" id="badge-3" title="Mission 3 Badge">🦠</div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div id="warmup-area">
+      <div style="font-size:40px;margin-bottom:12px;">🦴</div>
+      <h2>⚡ Warm-Up: Skeleton Mystery!</h2>
+      <p>You already know about skeletons! Quick challenge — match these body parts to their job. Tap the correct answer!</p>
+      <div id="warmup-questions"></div>
+      <div id="warmup-feedback" style="margin-top:16px;"></div>
+    </div>
+    <div class="nav-bar">
+      <div></div>
+      <button class="btn-nav primary" id="btn-warmup-next" onclick="goToMission1()" disabled>
+        Next: Mission 1 💪
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MISSION 1 ===================== -->
+<div id="screen-mission1" class="screen">
+  <div class="progress-bar-wrap">
+    <span class="progress-label">🔬 Mission 1</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill-m1" style="width:20%"></div></div>
+    <div class="score-display">⭐ <span id="score-m1">0</span> pts</div>
+    <div class="badges-wrap">
+      <div class="badge-slot" id="badge-1b">💪</div>
+      <div class="badge-slot" id="badge-2b">🦎</div>
+      <div class="badge-slot" id="badge-3b">🦠</div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div class="mission-header m1">
+      <span class="mh-icon">💪</span>
+      <div class="mh-label">Mission 1 · 25 minutes</div>
+      <div class="mh-title">How Do We Move?</div>
+      <div class="mh-desc">Become a movement scientist! Discover the secret of how your body bends, lifts, and walks.</div>
+    </div>
+
+    <!-- STEP 1: Mystery Question -->
+    <div class="inquiry-box sky">
+      <div class="inquiry-label">🔍 Mystery Question</div>
+      <div class="inquiry-question">Why can your arm bend… but NOT bend backwards?</div>
+      <div class="inquiry-text">Think about it! When you curl your arm up, something happens inside. Can you feel it? Press your hand on the TOP of your upper arm and bend your elbow. What do you feel?</div>
+      <div style="margin-top:16px;">
+        <div class="pred-options">
+          <button class="pred-btn" onclick="warmupPred(this,'A')">A) Bones bend</button>
+          <button class="pred-btn" onclick="warmupPred(this,'B')">B) Muscles do something</button>
+          <button class="pred-btn" onclick="warmupPred(this,'C')">C) Skin pulls the arm</button>
+        </div>
+        <div id="pred-mystery-feedback" class="pred-feedback"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Arm Simulation -->
+    <div class="sub-heading">🔬 Investigate: Watch What Happens Inside!</div>
+    <div id="arm-sim-container">
+      <div style="font-size:17px;font-weight:600;color:var(--ink-mid);margin-bottom:8px;">Click the buttons to move the arm. Watch the muscles carefully!</div>
+      <div id="arm-canvas-wrap">
+        <div class="arm-svg-container">
+          <svg id="arm-svg" viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg">
+            <!-- Upper arm bone -->
+            <rect id="upper-bone" x="115" y="20" width="30" height="120" rx="10" fill="#F5E6C8" stroke="#C8A96E" stroke-width="2"/>
+            <!-- Lower arm - rotates -->
+            <g id="lower-arm-group" transform-origin="130 140" style="transform-origin:130px 140px;">
+              <rect id="lower-bone" x="115" y="140" width="30" height="100" rx="10" fill="#F5E6C8" stroke="#C8A96E" stroke-width="2"/>
+              <!-- Elbow joint -->
+              <circle cx="130" cy="140" r="14" fill="#E8D8B0" stroke="#C8A96E" stroke-width="2"/>
+            </g>
+            <!-- Muscle A (Bicep) - front -->
+            <path id="muscle-a" d="M105,30 Q80,90 105,140 Q115,140 130,140 Q115,140 125,30 Z" fill="#FFD166" opacity="0.85" stroke="#E5B800" stroke-width="1.5"/>
+            <!-- Muscle B (Tricep) - back -->
+            <path id="muscle-b" d="M155,30 Q175,90 155,140 Q145,140 130,140 Q145,140 135,30 Z" fill="#A78BFA" opacity="0.85" stroke="#7C3AED" stroke-width="1.5"/>
+            <!-- Shoulder joint -->
+            <circle cx="130" cy="22" r="16" fill="#E8D8B0" stroke="#C8A96E" stroke-width="2"/>
+            <text x="88" y="90" font-size="11" fill="#7A5000" font-weight="700">Muscle A</text>
+            <text x="88" y="103" font-size="10" fill="#7A5000">(Bicep)</text>
+            <text x="150" y="90" font-size="11" fill="#5B4FCF" font-weight="700">Muscle B</text>
+            <text x="150" y="103" font-size="10" fill="#5B4FCF">(Tricep)</text>
+            <!-- Hand indicator -->
+            <circle id="hand-dot" cx="130" cy="248" r="12" fill="#F5A623" stroke="#C8812A" stroke-width="2"/>
+            <text x="130" y="252" text-anchor="middle" font-size="10" fill="white" font-weight="700">hand</text>
+          </svg>
+        </div>
+        <div class="sim-info-panel">
+          <h4>🔍 Muscle Watch</h4>
+          <div class="muscle-state">
+            <span>🟡 Muscle A (Bicep)</span>
+            <span class="state-tag relaxed" id="ma-state">Relaxed</span>
+          </div>
+          <div class="muscle-state">
+            <span>🟣 Muscle B (Tricep)</span>
+            <span class="state-tag relaxed" id="mb-state">Relaxed</span>
+          </div>
+          <div style="margin-top:16px;font-size:14px;color:var(--ink-soft);" id="arm-observation">
+            Press a button to see what happens!
+          </div>
+        </div>
+      </div>
+      <div class="arm-buttons">
+        <button class="arm-btn bend" onclick="bendArm()">💪 Bend Arm</button>
+        <button class="arm-btn straight" onclick="straightenArm()">📏 Straighten Arm</button>
+      </div>
+      <div id="arm-sim-counter" style="margin-top:12px;font-size:14px;color:var(--ink-soft);text-align:center;"></div>
+    </div>
+
+    <!-- Discovery Moment -->
+    <div class="discovery-moment hidden" id="discovery-muscles">
+      <div class="discovery-icon">💡</div>
+      <div>
+        <h3>Discovery! You found something amazing!</h3>
+        <p>Did you notice? When Muscle A gets <strong>shorter and fatter</strong> (contracts), Muscle B gets <strong>longer and thinner</strong> (relaxes). And then the opposite happens! This means…</p>
+        <p style="margin-top:12px;font-size:18px;font-weight:800;color:var(--sun);">🎉 Muscles ALWAYS work in PAIRS!</p>
+        <p style="margin-top:8px;">One muscle contracts (pulls the bone), the other relaxes. They take turns! This is why muscles can only <strong>PULL</strong> — they cannot push. So they need a partner to move the bone back!</p>
+      </div>
+    </div>
+
+    <!-- STEP 3: Prediction Tasks -->
+    <div class="sub-heading">🧪 Predict: What Will Happen?</div>
+    <div class="inquiry-box sky">
+      <div class="inquiry-label">🔍 Think Like a Scientist</div>
+      <div class="inquiry-text" style="margin-bottom:16px;">Use what you discovered. Make your predictions!</div>
+
+      <div class="prediction-task">
+        <h4>What happens if BOTH muscles contract at the same time?</h4>
+        <div class="pred-options">
+          <button class="pred-btn" onclick="checkPred(this,'A','1')">A) The arm moves faster</button>
+          <button class="pred-btn" onclick="checkPred(this,'B','1')">B) The arm cannot move — it is stuck!</button>
+          <button class="pred-btn" onclick="checkPred(this,'C','1')">C) Only the strong muscle wins</button>
+        </div>
+        <div id="pred-feedback-1" class="pred-feedback"></div>
+      </div>
+      <div class="prediction-task">
+        <h4>What happens if NEITHER muscle contracts?</h4>
+        <div class="pred-options">
+          <button class="pred-btn" onclick="checkPred(this,'B','2')">A) The arm shakes</button>
+          <button class="pred-btn" onclick="checkPred(this,'B','2')">B) The arm stays still — no movement!</button>
+          <button class="pred-btn" onclick="checkPred(this,'C','2')">C) The arm falls down hard</button>
+        </div>
+        <div id="pred-feedback-2" class="pred-feedback"></div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Healthy Movement -->
+    <div class="sub-heading leaf">🌱 Apply: Movement Keeps Us Healthy!</div>
+    <div class="inquiry-box leaf">
+      <div class="inquiry-label leaf">🌿 Healthy Choices</div>
+      <div class="inquiry-question" style="font-size:20px;">Which activities are GOOD for your muscles and body?</div>
+      <div class="inquiry-text mb-16">Click each activity card to discover its effect on your muscles and health!</div>
+      <div class="health-scenarios" id="health-scenarios"></div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn-nav secondary" onclick="showScreen('screen-warmup')">← Back</button>
+      <button class="btn-nav primary" id="btn-m1-next" onclick="goToMission2()" disabled>
+        Mission 2: Animal Detective 🦎
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MISSION 2 ===================== -->
+<div id="screen-mission2" class="screen">
+  <div class="progress-bar-wrap">
+    <span class="progress-label">🔬 Mission 2</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill-m2" style="width:45%"></div></div>
+    <div class="score-display">⭐ <span id="score-m2">0</span> pts</div>
+    <div class="badges-wrap">
+      <div class="badge-slot" id="badge-1c">💪</div>
+      <div class="badge-slot" id="badge-2c">🦎</div>
+      <div class="badge-slot" id="badge-3c">🦠</div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div class="mission-header m2">
+      <span class="mh-icon">🦎</span>
+      <div class="mh-label">Mission 2 · 25 minutes</div>
+      <div class="mh-title">Animal Skeleton Detective</div>
+      <div class="mh-desc">Investigate strange animals. Discover the secret rule scientists use to sort ALL animals on Earth!</div>
+    </div>
+
+    <!-- Mystery Animals -->
+    <div class="inquiry-box leaf">
+      <div class="inquiry-label leaf">🔍 Mystery Investigation</div>
+      <div class="inquiry-question">These animals are very different. Do they ALL have the same kind of skeleton?</div>
+      <div class="inquiry-text mb-16">Tap each animal. Look at the clues. What do you notice?</div>
+      <div class="mystery-animals" id="mystery-animals"></div>
+      <div id="animal-clue-display" style="margin-top:16px;"></div>
+    </div>
+
+    <!-- Discovery Moment 2 -->
+    <div class="discovery-moment hidden" id="discovery-skeleton">
+      <div class="discovery-icon">💡</div>
+      <div>
+        <h3>Big Discovery! You found the secret rule!</h3>
+        <p>Some animals have a <strong>backbone inside</strong> their body. Others don't. Some have a <strong>hard shell outside</strong>. Some have <strong>no skeleton at all!</strong></p>
+        <p style="margin-top:12px;font-size:18px;font-weight:800;color:var(--sun);">🎉 Scientists use ONE question to sort ALL animals!</p>
+        <p style="margin-top:8px;"><strong>"Does it have a backbone?"</strong> → YES = Vertebrate | NO = Invertebrate</p>
+      </div>
+    </div>
+
+    <!-- Identification Key -->
+    <div class="sub-heading leaf">🔑 Build an Identification Key!</div>
+    <div class="inquiry-box leaf">
+      <div class="inquiry-label leaf">🔑 Scientist Tool</div>
+      <div class="inquiry-text mb-16">Scientists use <strong>identification keys</strong> to sort living things. A key asks YES/NO questions. Use this key to practise classifying!</div>
+      <div class="id-key-container">
+        <div class="key-question">❓ Does the animal have a BACKBONE inside its body?</div>
+        <div class="key-branches">
+          <div class="key-branch yes" onclick="showKeyResult('vert')">
+            <h4>✅ YES → Vertebrate</h4>
+            <p>Has a backbone. The skeleton is INSIDE the body. Can grow with the animal.</p>
+            <div class="key-answer vertebrate hidden" id="key-vert">🦴 VERTEBRATE<br><small>5 groups: Fish · Amphibians · Reptiles · Birds · Mammals</small></div>
+          </div>
+          <div class="key-branch no" onclick="showKeyResult('invert')">
+            <h4>❌ NO → Invertebrate</h4>
+            <p>No backbone. May have an exoskeleton outside OR a soft body with no skeleton.</p>
+            <div class="key-answer invertebrate hidden" id="key-invert">🦀 INVERTEBRATE<br><small>Exoskeleton: crabs, insects · Soft body: jellyfish, worms</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Vertebrate Groups -->
+    <div class="sub-heading leaf">📚 The 5 Groups of Vertebrates</div>
+    <div class="inquiry-box leaf">
+      <div class="inquiry-label leaf">🔬 Discover the Groups</div>
+      <div class="inquiry-text mb-16">All vertebrates (animals with a backbone) can be sorted into 5 groups. Look at these clues and match them!</div>
+      <div id="vertebrate-groups" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;"></div>
+    </div>
+
+    <!-- Classification Challenge -->
+    <div class="sub-heading leaf">🎯 Classification Challenge!</div>
+    <div class="inquiry-box leaf">
+      <div class="inquiry-label leaf">🧪 Sort the Animals</div>
+      <div class="inquiry-question" style="font-size:20px;">Can you sort these animals? Tap an animal, then tap where it belongs!</div>
+      <div class="sort-items-pool" id="sort-pool"></div>
+      <div class="sort-area">
+        <div class="sort-bin vert" id="sort-vert">
+          <div class="sort-bin-label">🦴 Vertebrates<br><small style="font-weight:400;font-size:12px;">Has a backbone</small></div>
+          <div id="sort-vert-items"></div>
+        </div>
+        <div class="sort-bin invert" id="sort-invert">
+          <div class="sort-bin-label">🦀 Invertebrates<br><small style="font-weight:400;font-size:12px;">No backbone</small></div>
+          <div id="sort-invert-items"></div>
+        </div>
+      </div>
+      <div id="sort-feedback" style="margin-top:12px;font-size:15px;"></div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn-nav secondary" onclick="showScreen('screen-mission1')">← Mission 1</button>
+      <button class="btn-nav primary" id="btn-m2-next" onclick="goToMission3()" disabled>
+        Mission 3: Disease Lab 🦠
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MISSION 3 ===================== -->
+<div id="screen-mission3" class="screen">
+  <div class="progress-bar-wrap">
+    <span class="progress-label">🔬 Mission 3</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill-m3" style="width:65%"></div></div>
+    <div class="score-display">⭐ <span id="score-m3">0</span> pts</div>
+    <div class="badges-wrap">
+      <div class="badge-slot" id="badge-1d">💪</div>
+      <div class="badge-slot" id="badge-2d">🦎</div>
+      <div class="badge-slot" id="badge-3d">🦠</div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div class="mission-header m3">
+      <span class="mh-icon">🦠</span>
+      <div class="mh-label">Mission 3 · 25 minutes</div>
+      <div class="mh-title">Disease Hunter Lab</div>
+      <div class="mh-desc">Something is making students sick! You are recruited as a disease detective. Find out what is happening and how to stop it!</div>
+    </div>
+
+    <!-- Story Scenario -->
+    <div class="classroom-story">
+      <h3>🚨 Alert: Students Are Getting Sick!</h3>
+      <p>On Monday, 2 students in Class 4B stayed home sick. By Thursday, 8 students were absent. By Friday, 12 students felt terrible. Something is spreading through the classroom...</p>
+      <p>You are now a <strong>Disease Detective</strong>. Your mission: find out HOW it spreads and HOW to stop it!</p>
+      <div class="sick-counter">
+        <div class="sick-icon">🤒</div>
+        <div class="sick-bar-wrap">
+          <div class="sick-bar-label">Students sick in Class 4B</div>
+          <div class="sick-bar"><div class="sick-fill" id="sick-fill" style="width:10%"></div></div>
+        </div>
+        <div class="sick-count" id="sick-count">2/30</div>
+      </div>
+    </div>
+
+    <!-- Investigation: What are Germs? -->
+    <div class="inquiry-box coral">
+      <div class="inquiry-label coral">🔍 Clue #1: What is making them sick?</div>
+      <div class="inquiry-question">Scientists investigated. They found tiny living things in the sick students' bodies. These are called…</div>
+      <div id="germ-reveal-area" style="text-align:center;padding:20px 0;">
+        <button class="btn-nav primary" onclick="revealGerms()" id="btn-reveal-germs" style="margin:0 auto;">🔬 Look through the microscope!</button>
+        <div id="germ-revealed" class="hidden" style="margin-top:20px;">
+          <div style="font-size:56px;margin-bottom:12px;">🦠</div>
+          <div style="font-size:26px;font-weight:900;color:var(--coral);">GERMS!</div>
+          <div style="font-size:16px;color:var(--ink-mid);margin-top:8px;max-width:500px;margin:8px auto 0;">Germs are tiny living things — so small we cannot see them with our eyes. They get into your body and make you feel sick. We say germs <strong>infect</strong> your body. A disease caused by germs is called an <strong>infectious disease</strong>.</div>
+          <div class="fact-box" style="margin-top:16px;text-align:left;">
+            <strong>Did you know?</strong> People, animals AND plants can all get infectious diseases! Flu, measles, and malaria are infectious diseases. Rice plants can get <strong>leaf blast</strong>. Birds can get <strong>bird flu</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disease Spread Simulation -->
+    <div class="sub-heading coral">🔬 Investigate: How Do Germs Spread?</div>
+    <div class="inquiry-box coral">
+      <div class="inquiry-label coral">🧪 Disease Spread Lab</div>
+      <div class="inquiry-question" style="font-size:20px;">Click each behaviour. Watch the infection meter!</div>
+      <div class="inquiry-text mb-16">Some actions SPREAD germs. Some actions PROTECT us. Can you find the pattern?</div>
+      <div class="behaviour-grid" id="behaviour-grid"></div>
+      <div class="sick-counter" style="margin-top:20px;">
+        <div class="sick-icon">🦠</div>
+        <div class="sick-bar-wrap">
+          <div class="sick-bar-label">Infection risk level</div>
+          <div class="sick-bar"><div class="sick-fill" id="infection-fill" style="width:20%"></div></div>
+        </div>
+        <div class="sick-count" id="infection-level">Low</div>
+      </div>
+    </div>
+
+    <!-- Discovery Moment 3 -->
+    <div class="discovery-moment hidden" id="discovery-disease">
+      <div class="discovery-icon">💡</div>
+      <div>
+        <h3>Pattern Found! You are a real Disease Detective!</h3>
+        <p>You discovered that germs spread through <strong>specific behaviours</strong> — sneezing without covering, sharing bottles, not washing hands. And those SAME behaviours, when changed, PREVENT the spread!</p>
+        <p style="margin-top:12px;font-size:18px;font-weight:800;color:var(--sun);">🎉 Prevention = changing the behaviour that spreads germs!</p>
+      </div>
+    </div>
+
+    <!-- Medicine Investigation -->
+    <div class="sub-heading coral">💊 Investigate: What Can Medicine Do?</div>
+    <div class="inquiry-box coral">
+      <div class="inquiry-label coral">🔍 Compare These Scenarios</div>
+      <div class="inquiry-question" style="font-size:20px;">Two students are sick. They take medicine differently. What happens?</div>
+      <div class="medicine-compare">
+        <div class="medicine-scenario good" id="scenario-a">
+          <h4>✅ Scenario A: Correct Use</h4>
+          <div class="scenario-fact">Takes medicine given by a doctor</div>
+          <div class="scenario-fact">Takes the RIGHT amount, at the RIGHT time</div>
+          <div class="scenario-fact">Finishes ALL the medicine as instructed</div>
+          <div class="scenario-fact">Follows all instructions on the label</div>
+          <div id="result-a" class="hidden" style="margin-top:12px;padding:12px;background:var(--leaf);color:white;border-radius:var(--radius-md);font-weight:700;">
+            ✅ Result: Gets better! The medicine helps kill the germs.
+          </div>
+        </div>
+        <div class="medicine-scenario bad" id="scenario-b">
+          <h4>⚠️ Scenario B: Incorrect Use</h4>
+          <div class="scenario-fact">Takes someone else's medicine</div>
+          <div class="scenario-fact">Takes EXTRA medicine to get better faster</div>
+          <div class="scenario-fact">Stops taking medicine when feeling better</div>
+          <div class="scenario-fact">Ignores the instructions</div>
+          <div id="result-b" class="hidden" style="margin-top:12px;padding:12px;background:var(--coral);color:white;border-radius:var(--radius-md);font-weight:700;">
+            ❌ Result: Might not get better. Could even get worse! Too much medicine can be harmful.
+          </div>
+        </div>
+      </div>
+      <button class="btn-nav primary" onclick="revealMedicineResults()" id="btn-med-reveal" style="margin-top:16px;">
+        🔍 See what happens to each student
+      </button>
+    </div>
+
+    <!-- Vaccination -->
+    <div class="inquiry-box coral">
+      <div class="inquiry-label coral">💉 Special Medicine: Vaccinations</div>
+      <div class="inquiry-text">Some medicines stop you from getting sick <em>before</em> the germs arrive! These are called <strong>vaccinations</strong>. A vaccination is an injection that teaches your body to fight specific germs. Vaccinations can prevent diseases like flu and measles in people AND in animals like chickens!</div>
+      <div class="fact-box" style="margin-top:12px;">
+        <strong>Important:</strong> Medicine helps — but it CANNOT cure every disease. Some diseases need your body to fight them naturally. Medicine must always be used correctly, given by a doctor, nurse, or trusted adult.
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn-nav secondary" onclick="showScreen('screen-mission2')">← Mission 2</button>
+      <button class="btn-nav primary" id="btn-m3-next" onclick="goToFinalChallenge()" disabled>
+        🏆 Final Challenge!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FINAL CHALLENGE ===================== -->
+<div id="screen-final" class="screen">
+  <div class="progress-bar-wrap">
+    <span class="progress-label">🏆 Final Challenge</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill-final" style="width:85%"></div></div>
+    <div class="score-display">⭐ <span id="score-final">0</span> pts</div>
+    <div class="badges-wrap">
+      <div class="badge-slot" id="badge-1e">💪</div>
+      <div class="badge-slot" id="badge-2e">🦎</div>
+      <div class="badge-slot" id="badge-3e">🦠</div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div class="mission-header final">
+      <span class="mh-icon">🏆</span>
+      <div class="mh-label">Final Challenge · 10 minutes</div>
+      <div class="mh-title">Science Explorer Challenge</div>
+      <div class="mh-desc">You have earned your knowledge. Now prove it! Answer 15 questions to become a certified Science Explorer!</div>
+    </div>
+    <div id="final-quiz-wrap">
+      <div id="final-questions"></div>
+    </div>
+    <div class="nav-bar" style="margin-top:20px;">
+      <button class="btn-nav secondary" onclick="showScreen('screen-mission3')">← Mission 3</button>
+      <button class="btn-nav success" id="btn-submit-final" onclick="submitFinal()" disabled>
+        🏆 Submit My Answers!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== RESULTS ===================== -->
+<div id="screen-results" class="screen">
+  <div id="results-content"></div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  score: 0,
+  warmupDone: false,
+  m1Done: false,
+  m2Done: false,
+  m3Done: false,
+  armBendCount: 0,
+  armStraightCount: 0,
+  discoveredMuscles: false,
+  discoveredSkeleton: false,
+  discoveredDisease: false,
+  healthClicked: 0,
+  germRevealed: false,
+  behaviourClicked: 0,
+  medicineRevealed: false,
+  selectedAnimal: null,
+  sortedAnimals: 0,
+  sortRequired: 6,
+  finalAnswers: {},
+  finalTotal: 15,
+  badges: [false, false, false],
+  predictionsDone: { '1': false, '2': false },
+  warmupAnswers: 0,
+  warmupTotal: 3
+};
+
+function addScore(pts) {
+  state.score += pts;
+  document.querySelectorAll('[id^="score"]').forEach(el => el.textContent = state.score);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  syncBadges();
+}
+
+function startMission() {
+  showScreen('screen-warmup');
+  initWarmup();
+}
+
+function goToMission1() {
+  state.m1Unlocked = true;
+  showScreen('screen-mission1');
+  initMission1();
+}
+
+function goToMission2() {
+  showScreen('screen-mission2');
+  initMission2();
+  earnBadge(0, 'badge-1b');
+}
+
+function goToMission3() {
+  showScreen('screen-mission3');
+  initMission3();
+  earnBadge(1, 'badge-2c');
+}
+
+function goToFinalChallenge() {
+  showScreen('screen-final');
+  initFinalChallenge();
+  earnBadge(2, 'badge-3d');
+}
+
+function syncBadges() {
+  ['1','2','3'].forEach((n,i) => {
+    const earned = state.badges[i];
+    document.querySelectorAll('[id^="badge-'+n+'"]').forEach(el => {
+      el.classList.toggle('earned', earned);
+    });
+  });
+}
+
+function earnBadge(index, id) {
+  if (!state.badges[index]) {
+    state.badges[index] = true;
+    syncBadges();
+    addScore(20);
+  }
+}
+
+// ============================================================
+// WARM UP
+// ============================================================
+const warmupData = [
+  { q: '🦴 Which part protects your BRAIN?', options: ['Skull 💀','Ribs 🫁','Backbone 🗼'], correct: 0 },
+  { q: '🫁 Which bones protect your HEART?', options: ['Skull 💀','Rib cage 🫁','Hip bones 🦴'], correct: 1 },
+  { q: '🗼 Which bone lets you STAND UP straight?', options: ['Jaw bone','Backbone (spine) 🗼','Arm bones'], correct: 1 }
+];
+
+function initWarmup() {
+  const container = document.getElementById('warmup-questions');
+  container.innerHTML = '';
+  warmupData.forEach((item, qi) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'margin-bottom:20px;text-align:left;';
+    div.innerHTML = `<div style="font-size:17px;font-weight:700;color:white;margin-bottom:10px;">${item.q}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      ${item.options.map((opt,i) => `<button class="bone-btn" onclick="checkWarmup(this,${qi},${i},${item.correct})" id="wu-${qi}-${i}">${opt}</button>`).join('')}
+    </div>
+    <div id="wu-feedback-${qi}" style="margin-top:8px;font-size:14px;opacity:0.9;"></div>`;
+    container.appendChild(div);
+  });
+}
+
+function checkWarmup(btn, qi, chosen, correct) {
+  const btns = document.querySelectorAll(`[id^="wu-${qi}-"]`);
+  btns.forEach(b => b.disabled = true);
+  btn.classList.add(chosen === correct ? 'correct' : 'wrong');
+  document.getElementById(`wu-${correct}`);
+  document.querySelectorAll(`[id="wu-${qi}-${correct}"]`).forEach(b => b.classList.add('correct'));
+  const fb = document.getElementById(`wu-feedback-${qi}`);
+  if (chosen === correct) {
+    fb.textContent = '✅ Correct!';
+    fb.style.color = '#4CC490';
+    addScore(5);
+    state.warmupAnswers++;
+  } else {
+    fb.textContent = '❌ Not quite! The correct answer is highlighted.';
+    fb.style.color = '#FF7A7A';
+    state.warmupAnswers++;
+  }
+  if (state.warmupAnswers >= state.warmupTotal) {
+    state.warmupDone = true;
+    document.getElementById('btn-warmup-next').disabled = false;
+  }
+}
+
+// ============================================================
+// MISSION 1 INIT
+// ============================================================
+function initMission1() {
+  initHealthScenarios();
+  updatePredictionBtns();
+}
+
+// ARM SIMULATION
+let armAngle = 0;
+function bendArm() {
+  animateArm(80);
+  updateMuscleState('contracted', 'relaxed');
+  state.armBendCount++;
+  checkArmDiscovery();
+  document.getElementById('arm-observation').innerHTML = '🟡 <strong>Muscle A contracts</strong> — it gets shorter and fatter!<br>🟣 <strong>Muscle B relaxes</strong> — it gets longer and thinner.';
+}
+function straightenArm() {
+  animateArm(0);
+  updateMuscleState('relaxed', 'contracted');
+  state.armStraightCount++;
+  checkArmDiscovery();
+  document.getElementById('arm-observation').innerHTML = '🟡 <strong>Muscle A relaxes</strong> — it gets longer and thinner!<br>🟣 <strong>Muscle B contracts</strong> — it gets shorter and fatter.';
+}
+function animateArm(targetAngle) {
+  armAngle = targetAngle;
+  const lower = document.getElementById('lower-arm-group');
+  const hand = document.getElementById('hand-dot');
+  const muscleA = document.getElementById('muscle-a');
+  const muscleB = document.getElementById('muscle-b');
+  if (targetAngle > 0) {
+    lower.setAttribute('transform', 'rotate(-75,130,140)');
+    hand.setAttribute('cy', '200');
+    hand.setAttribute('cx', '80');
+    muscleA.setAttribute('d', 'M105,30 Q70,80 100,130 Q115,138 130,140 Q115,138 128,30 Z');
+    muscleA.setAttribute('fill', '#F5A623');
+    muscleB.setAttribute('d', 'M155,30 Q180,90 160,140 Q145,142 130,140 Q145,142 132,30 Z');
+    muscleB.setAttribute('fill', '#C4B5FD');
+  } else {
+    lower.setAttribute('transform', '');
+    hand.setAttribute('cy', '248');
+    hand.setAttribute('cx', '130');
+    muscleA.setAttribute('d', 'M105,30 Q80,90 105,140 Q115,140 130,140 Q115,140 125,30 Z');
+    muscleA.setAttribute('fill', '#FFD166');
+    muscleB.setAttribute('d', 'M155,30 Q175,90 155,140 Q145,140 130,140 Q145,140 135,30 Z');
+    muscleB.setAttribute('fill', '#A78BFA');
+  }
+}
+function updateMuscleState(a, b) {
+  const ma = document.getElementById('ma-state');
+  const mb = document.getElementById('mb-state');
+  ma.textContent = a === 'contracted' ? 'Contracted' : 'Relaxed';
+  ma.className = 'state-tag ' + a;
+  mb.textContent = b === 'contracted' ? 'Contracted' : 'Relaxed';
+  mb.className = 'state-tag ' + b;
+}
+function checkArmDiscovery() {
+  const cnt = document.getElementById('arm-sim-counter');
+  cnt.textContent = `Observations: ${state.armBendCount + state.armStraightCount}`;
+  if (!state.discoveredMuscles && state.armBendCount >= 2 && state.armStraightCount >= 2) {
+    state.discoveredMuscles = true;
+    const disc = document.getElementById('discovery-muscles');
+    disc.classList.remove('hidden');
+    disc.classList.add('fade-in');
+    addScore(15);
+    checkM1Complete();
+  }
+}
+
+// PREDICTIONS
+function warmupPred(btn, ans) {
+  const correct = ans === 'B';
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  const fb = document.getElementById('pred-mystery-feedback');
+  fb.textContent = correct ? '✅ Yes! Muscles are doing the work! Bones are hard — they cannot bend. Muscles pull the bones to make them move.' : '❌ Not quite. Think again — what do you feel getting harder when you bend your arm?';
+  fb.className = 'pred-feedback ' + (correct ? 'correct' : 'wrong');
+  btn.parentElement.querySelectorAll('.pred-btn').forEach(b => b.disabled = true);
+  if (correct) addScore(5);
+}
+
+function checkPred(btn, ans, qNum) {
+  const correctAnswers = { '1': 'B', '2': 'B' };
+  const correct = ans === correctAnswers[qNum];
+  if (state.predictionsDone[qNum]) return;
+  state.predictionsDone[qNum] = true;
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  btn.parentElement.querySelectorAll('.pred-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('pred-feedback-' + qNum);
+  const messages = {
+    '1': { ok: '✅ Correct! When both muscles pull at the same time, they pull against each other and the arm cannot move!', no: '❌ The answer is B. Both muscles pull against each other — the arm gets stuck!' },
+    '2': { ok: '✅ Correct! With no muscle contracting, there is no pull — the arm stays still.', no: '❌ The answer is B. No contraction = no movement. The arm rests still.' }
+  };
+  fb.textContent = correct ? messages[qNum].ok : messages[qNum].no;
+  fb.className = 'pred-feedback ' + (correct ? 'correct' : 'wrong');
+  if (correct) addScore(10);
+  checkM1Complete();
+}
+
+function updatePredictionBtns() {}
+
+// HEALTH SCENARIOS
+const healthData = [
+  { icon: '🏃', name: 'Running every day', type: 'good', result: 'Makes your heart and lungs work better! Muscles get stronger.' },
+  { icon: '🤸', name: 'Stretching', type: 'good', result: 'Keeps your body flexible. Helps your muscles move easily and prevents injury.' },
+  { icon: '💻', name: 'Sitting all day', type: 'bad', result: 'Not good! Long sitting is bad for muscles, bones, and your mood. Your body needs to move!' },
+  { icon: '⚽', name: 'Playing football', type: 'good', result: 'Excellent! Uses lots of muscles, helps your heart, and puts you in a good mood!' },
+  { icon: '😴', name: 'Resting after exercise', type: 'neutral', result: 'Good balance! Rest is important. Muscles repair and get stronger when you rest.' },
+  { icon: '🚶', name: 'Walking to school', type: 'good', result: 'Great! Even walking helps keep your muscles and bones strong. Every step counts!' }
+];
+let healthClickCount = 0;
+function initHealthScenarios() {
+  const container = document.getElementById('health-scenarios');
+  if (!container || container.innerHTML !== '') return;
+  container.innerHTML = '';
+  healthData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'health-card';
+    card.innerHTML = `<div class="hc-icon">${item.icon}</div><div class="hc-name">${item.name}</div><div class="hc-result">${item.result}</div>`;
+    card.onclick = () => {
+      card.classList.add('shown', item.type);
+      card.onclick = null;
+      healthClickCount++;
+      addScore(3);
+      if (healthClickCount >= healthData.length - 1) checkM1Complete();
+    };
+    container.appendChild(card);
+  });
+}
+function checkM1Complete() {
+  if (state.discoveredMuscles && (state.predictionsDone['1'] || state.predictionsDone['2']) && healthClickCount >= 3) {
+    state.m1Done = true;
+    document.getElementById('btn-m1-next').disabled = false;
+  }
+}
+
+// ============================================================
+// MISSION 2 INIT
+// ============================================================
+const animalData = [
+  { emoji:'🦀', name:'Crab', hasBackbone:false, hasExo:true, group:'Invertebrate', clue:'Hard shell outside. No bones inside. Its skeleton is its shell!' },
+  { emoji:'🪼', name:'Jellyfish', hasBackbone:false, hasExo:false, group:'Invertebrate', clue:'Completely soft! No bones, no exoskeleton. Soft body only.' },
+  { emoji:'🐍', name:'Snake', hasBackbone:true, hasExo:false, group:'Vertebrate (Reptile)', clue:'Long backbone with many vertebrae. Scaly dry skin.' },
+  { emoji:'🐸', name:'Frog', hasBackbone:true, hasExo:false, group:'Vertebrate (Amphibian)', clue:'Backbone inside. Smooth, moist skin. Lives in water AND on land.' },
+  { emoji:'🦅', name:'Eagle', hasBackbone:true, hasExo:false, group:'Vertebrate (Bird)', clue:'Strong backbone. Feathers. Wings instead of arms. Can fly!' },
+  { emoji:'🐛', name:'Caterpillar', hasBackbone:false, hasExo:true, group:'Invertebrate', clue:'Has a soft exoskeleton on the outside. An insect — no backbone!' },
+  { emoji:'🐬', name:'Dolphin', hasBackbone:true, hasExo:false, group:'Vertebrate (Mammal)', clue:'Backbone inside. Hair/fur. Lives in the sea but is a mammal!' },
+  { emoji:'🐝', name:'Bee', hasBackbone:false, hasExo:true, group:'Invertebrate', clue:'Insect! Hard exoskeleton outside. No backbone inside.' }
+];
+
+const sortAnimals = [
+  { emoji:'🐟', name:'Fish', correct:'vert' },
+  { emoji:'🐊', name:'Crocodile', correct:'vert' },
+  { emoji:'🦎', name:'Lizard', correct:'vert' },
+  { emoji:'🕷️', name:'Spider', correct:'invert' },
+  { emoji:'🪱', name:'Earthworm', correct:'invert' },
+  { emoji:'🐦', name:'Parrot', correct:'vert' },
+  { emoji:'🦐', name:'Shrimp', correct:'invert' }
+];
+
+const vertebrateGroups = [
+  { emoji:'🐟', name:'Fish', facts:'Lives in water. Has fins. Covered with scales. Examples: salmon, goldfish.' },
+  { emoji:'🐸', name:'Amphibians', facts:'Lives in water AND on land. Smooth wet skin. Examples: frogs, toads.' },
+  { emoji:'🦎', name:'Reptiles', facts:'Dry, scaly skin. Most live on land. Examples: snakes, lizards, crocodiles.' },
+  { emoji:'🦅', name:'Birds', facts:'Covered with feathers. Has wings. Most can fly. Examples: eagles, penguins.' },
+  { emoji:'🦁', name:'Mammals', facts:'Covered with hair or fur. Most live on land. Examples: tigers, dolphins, humans!' }
+];
+
+let selectedSortAnimal = null;
+
+function initMission2() {
+  initMysteryAnimals();
+  initVertGroups();
+  initSortAnimals();
+}
+
+function initMysteryAnimals() {
+  const container = document.getElementById('mystery-animals');
+  if (!container || container.innerHTML !== '') return;
+  container.innerHTML = '';
+  animalData.forEach((a, i) => {
+    const card = document.createElement('div');
+    card.className = 'animal-card';
+    card.innerHTML = `<span class="animal-emoji">${a.emoji}</span><div class="animal-name">${a.name}</div>`;
+    card.onclick = () => {
+      document.querySelectorAll('.animal-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected', 'classified');
+      const display = document.getElementById('animal-clue-display');
+      display.innerHTML = `<div style="background:white;border:2px solid var(--leaf-light);border-radius:var(--radius-md);padding:16px 20px;font-size:15px;">
+        <strong>${a.emoji} ${a.name}:</strong> ${a.clue}<br>
+        <span style="font-size:13px;margin-top:6px;display:block;color:var(--leaf);font-weight:700;">Group: ${a.group}</span>
+      </div>`;
+      addScore(2);
+      state.armBendCount++;
+      checkSkeletonDiscovery(i);
+    };
+    container.appendChild(card);
+  });
+}
+let animalClicked = 0;
+function checkSkeletonDiscovery(i) {
+  animalClicked++;
+  if (!state.discoveredSkeleton && animalClicked >= 4) {
+    state.discoveredSkeleton = true;
+    const disc = document.getElementById('discovery-skeleton');
+    disc.classList.remove('hidden');
+    disc.classList.add('fade-in');
+    addScore(15);
+  }
+}
+function showKeyResult(type) {
+  document.getElementById('key-vert').classList.toggle('hidden', type !== 'vert');
+  document.getElementById('key-invert').classList.toggle('hidden', type !== 'invert');
+  addScore(3);
+}
+function initVertGroups() {
+  const container = document.getElementById('vertebrate-groups');
+  if (!container || container.innerHTML !== '') return;
+  vertebrateGroups.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'health-card';
+    card.innerHTML = `<div class="hc-icon">${g.emoji}</div><div class="hc-name">${g.name}</div><div class="hc-result">${g.facts}</div>`;
+    card.onclick = () => {
+      card.classList.add('shown', 'good');
+      card.onclick = null;
+      addScore(3);
+    };
+    container.appendChild(card);
+  });
+}
+function initSortAnimals() {
+  const pool = document.getElementById('sort-pool');
+  if (!pool || pool.innerHTML !== '') return;
+  sortAnimals.forEach((a, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'sort-item';
+    chip.id = `sort-chip-${i}`;
+    chip.innerHTML = `${a.emoji} ${a.name}`;
+    chip.onclick = () => {
+      document.querySelectorAll('.sort-item').forEach(c => c.style.outline = 'none');
+      chip.style.outline = '3px solid var(--sky)';
+      selectedSortAnimal = { index: i, data: a, chip };
+    };
+    pool.appendChild(chip);
+  });
+  document.getElementById('sort-vert').addEventListener('click', () => placeSortAnimal('vert'));
+  document.getElementById('sort-invert').addEventListener('click', () => placeSortAnimal('invert'));
+}
+function placeSortAnimal(zone) {
+  if (!selectedSortAnimal) return;
+  const { index, data, chip } = selectedSortAnimal;
+  if (chip.classList.contains('sorted')) { selectedSortAnimal = null; return; }
+  const correct = zone === data.correct;
+  const container = document.getElementById(`sort-${zone}-items`);
+  const newChip = document.createElement('span');
+  newChip.className = 'sorted-chip';
+  newChip.innerHTML = `${data.emoji} ${data.name} ${correct ? '✅' : '❌'}`;
+  newChip.title = correct ? 'Correct!' : 'Incorrect — try again!';
+  if (!correct) {
+    newChip.style.borderColor = 'var(--coral)';
+    newChip.style.color = 'var(--coral)';
+    setTimeout(() => {
+      newChip.remove();
+      chip.classList.remove('sorted');
+      chip.style.outline = 'none';
+    }, 1500);
+  } else {
+    chip.classList.add('sorted');
+    chip.style.outline = 'none';
+    state.sortedAnimals++;
+    addScore(5);
+    if (state.sortedAnimals >= 5) {
+      state.m2Done = true;
+      document.getElementById('btn-m2-next').disabled = false;
+      document.getElementById('sort-feedback').innerHTML = '<div style="background:var(--leaf-pale);border:2px solid var(--leaf);border-radius:var(--radius-md);padding:12px 16px;color:var(--leaf);font-weight:700;">🎉 Excellent! You have mastered animal classification! Mission 2 complete!</div>';
+    }
+  }
+  container.appendChild(newChip);
+  selectedSortAnimal = null;
+}
+
+// ============================================================
+// MISSION 3 INIT
+// ============================================================
+const behaviours = [
+  { icon:'🤧', name:'Sneeze without covering', type:'spreads', effect:'Germs fly through the air! 1000s of tiny germ droplets spread everywhere.', change:20 },
+  { icon:'🙋', name:'Cover mouth when sneezing', type:'protects', effect:'Germs are blocked! Covering stops droplets from spreading to others.', change:-15 },
+  { icon:'🧴', name:'Wash hands with soap', type:'protects', effect:'Germs are killed! Handwashing removes most germs from your hands.', change:-15 },
+  { icon:'🥤', name:'Share water bottles', type:'spreads', effect:'Germs in saliva can pass directly from one person to another!', change:15 },
+  { icon:'👐', name:'Touch surfaces then eyes', type:'spreads', effect:'Germs from surfaces enter your body through your eyes, nose, or mouth.', change:15 },
+  { icon:'🏠', name:'Stay home when sick', type:'protects', effect:'Prevents germs from spreading to the whole classroom!', change:-20 }
+];
+
+let infectionLevel = 20;
+let behaviourClickCount = 0;
+function initMission3() {
+  initBehaviours();
+}
+function initBehaviours() {
+  const grid = document.getElementById('behaviour-grid');
+  if (!grid || grid.innerHTML !== '') return;
+  behaviours.forEach((b, i) => {
+    const card = document.createElement('div');
+    card.className = `behaviour-card ${b.type}`;
+    card.innerHTML = `<div class="bc-icon">${b.icon}</div><div class="bc-name">${b.name}</div><div class="bc-effect">${b.effect}</div>`;
+    card.onclick = () => {
+      card.classList.add('revealed');
+      card.onclick = null;
+      infectionLevel = Math.min(100, Math.max(5, infectionLevel + b.change));
+      document.getElementById('infection-fill').style.width = infectionLevel + '%';
+      document.getElementById('infection-level').textContent = infectionLevel < 30 ? 'Low 😊' : infectionLevel < 60 ? 'Medium 😐' : 'High! 😨';
+      addScore(4);
+      behaviourClickCount++;
+      checkDiseaseDiscovery();
+    };
+    grid.appendChild(card);
+  });
+}
+function revealGerms() {
+  document.getElementById('germ-revealed').classList.remove('hidden');
+  document.getElementById('btn-reveal-germs').style.display = 'none';
+  state.germRevealed = true;
+  addScore(5);
+  checkM3Complete();
+}
+function checkDiseaseDiscovery() {
+  if (!state.discoveredDisease && behaviourClickCount >= 4) {
+    state.discoveredDisease = true;
+    const disc = document.getElementById('discovery-disease');
+    disc.classList.remove('hidden');
+    disc.classList.add('fade-in');
+    addScore(15);
+    checkM3Complete();
+  }
+}
+function revealMedicineResults() {
+  document.getElementById('result-a').classList.remove('hidden');
+  document.getElementById('result-b').classList.remove('hidden');
+  document.getElementById('btn-med-reveal').style.display = 'none';
+  state.medicineRevealed = true;
+  addScore(10);
+  state.m3Done = true;
+  document.getElementById('btn-m3-next').disabled = false;
+}
+function checkM3Complete() {
+  if (state.germRevealed && state.discoveredDisease) {
+    checkM3Complete2();
+  }
+}
+function checkM3Complete2() {
+  // partial check — full unlock happens after medicine revealed
+}
+
+// ============================================================
+// FINAL CHALLENGE
+// ============================================================
+const finalQuestions = [
+  // Movement
+  { id:1, topic:'Movement', type:'mc', text:'When you bend your arm, what happens to the BICEP muscle?', opts:['It relaxes and gets longer','It contracts and gets shorter','It pushes the bone','It does nothing'], correct:1, feedback:'Muscles contract (get shorter) to PULL the bone and make it move!' },
+  { id:2, topic:'Movement', type:'mc', text:'Why do muscles work in PAIRS?', opts:['Because it is faster','Because muscles can only PULL, not push — they need a partner to move the bone back','Because one muscle is always weak','So you can feel them better'], correct:1, feedback:'Muscles can only pull. The partner muscle pulls the bone back the other way!' },
+  { id:3, topic:'Movement', type:'mc', text:'What happens when BOTH arm muscles contract at the same time?', opts:['The arm moves very fast','The arm gets very strong','The arm CANNOT move — it is stuck!','The arm bends automatically'], correct:2, feedback:'Both muscles pull against each other — no movement is possible!' },
+  { id:4, topic:'Movement', type:'mc', text:'Which of these is a BENEFIT of regular movement?', opts:['Weaker bones','Makes your heart and lungs work better','Makes muscles smaller','You feel more tired'], correct:1, feedback:'Movement makes your heart, lungs, muscles, and bones stronger. It also helps your mood!' },
+  { id:5, topic:'Movement', type:'mc', text:'Muscles can only ___ bones. They cannot ___ bones.', opts:['push / pull','pull / push','contract / relax','bend / straighten'], correct:1, feedback:'Remember — muscles PULL only! This is why they need to work in pairs.' },
+  // Animal Skeletons
+  { id:6, topic:'Skeletons', type:'mc', text:'What is a VERTEBRATE animal?', opts:['An animal with an exoskeleton','An animal with no skeleton','An animal WITH a backbone inside its body','An animal that lives in water'], correct:2, feedback:'Vertebrate means "with a backbone". The skeleton is inside the body!' },
+  { id:7, topic:'Skeletons', type:'mc', text:'A crab has a hard shell outside its body. What is this called?', opts:['A backbone','An exoskeleton','A vertebrate','A spine'], correct:1, feedback:'The hard outer shell of an invertebrate is called an exoskeleton. "Exo" means outside!' },
+  { id:8, topic:'Skeletons', type:'mc', text:'Which animal is an INVERTEBRATE?', opts:['Eagle 🦅','Tiger 🐯','Jellyfish 🪼','Frog 🐸'], correct:2, feedback:'A jellyfish has no backbone and no exoskeleton — it has a completely soft body!' },
+  { id:9, topic:'Skeletons', type:'mc', text:'How many groups of VERTEBRATES are there?', opts:['3','4','5','6'], correct:2, feedback:'The 5 vertebrate groups are: Fish, Amphibians, Reptiles, Birds, and Mammals.' },
+  { id:10, topic:'Skeletons', type:'mc', text:'A frog lives in water AND on land. It has smooth, moist skin. What group is it?', opts:['Reptile','Fish','Bird','Amphibian'], correct:3, feedback:'Amphibians like frogs live in water AND on land and have smooth, moist skin!' },
+  // Disease & Medicine
+  { id:11, topic:'Disease', type:'mc', text:'What causes INFECTIOUS diseases?', opts:['Cold weather','Eating too much sugar','Tiny living things called GERMS','Being tired'], correct:2, feedback:'Infectious diseases are caused by germs — tiny living things that infect your body.' },
+  { id:12, topic:'Disease', type:'mc', text:'Which action SPREADS germs the most?', opts:['Washing hands with soap','Staying home when sick','Sneezing without covering your mouth','Eating vegetables'], correct:2, feedback:'Sneezing without covering releases thousands of germ droplets into the air!' },
+  { id:13, topic:'Disease', type:'mc', text:'What are VACCINATIONS?', opts:['A type of food that prevents disease','Injections that help your body fight specific germs BEFORE you get sick','Medicine you take when you are already sick','Exercise to prevent disease'], correct:1, feedback:'Vaccinations teach your body to fight specific germs before they infect you — prevention!' },
+  { id:14, topic:'Disease', type:'mc', text:'Why is it DANGEROUS to take too much medicine?', opts:['It tastes bad','Too much medicine can be harmful to your body','It stops working faster','It costs more money'], correct:1, feedback:'Always follow instructions! Too much medicine can harm your body even if you want to get better faster.' },
+  { id:15, topic:'Disease', type:'mc', text:'Can PLANTS and ANIMALS also get infectious diseases?', opts:['No, only humans get infectious diseases','Yes! Plants, animals AND people can all get infectious diseases','Only large animals can get them','Only plants in cold weather get them'], correct:1, feedback:'Yes! Bird flu infects birds. Leaf blast infects rice plants. Infectious diseases affect all living things!' }
+];
+
+let finalAnswersGiven = {};
+function initFinalChallenge() {
+  const container = document.getElementById('final-questions');
+  if (container.innerHTML !== '') return;
+  finalQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'challenge-q';
+    div.id = `q-${q.id}`;
+    div.innerHTML = `
+      <div class="q-number">Question ${qi+1} / ${finalQuestions.length} · ${q.topic}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-options" id="qopts-${q.id}">
+        ${q.opts.map((opt,i) => `<button class="q-opt" onclick="answerFinal(${q.id},${i},${q.correct})" id="qopt-${q.id}-${i}">${opt}</button>`).join('')}
+      </div>
+      <div class="q-feedback" id="qfb-${q.id}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+function answerFinal(qid, chosen, correct) {
+  if (finalAnswersGiven[qid] !== undefined) return;
+  finalAnswersGiven[qid] = chosen === correct;
+  const correctAnswer = chosen === correct;
+  document.querySelectorAll(`[id^="qopt-${qid}-"]`).forEach(b => b.disabled = true);
+  document.getElementById(`qopt-${qid}-${chosen}`).classList.add(correctAnswer ? 'correct' : 'wrong');
+  document.getElementById(`qopt-${qid}-${correct}`).classList.add('correct');
+  const fb = document.getElementById(`qfb-${qid}`);
+  const q = finalQuestions.find(x => x.id === qid);
+  fb.textContent = (correctAnswer ? '✅ ' : '❌ ') + q.feedback;
+  fb.className = `q-feedback show ${correctAnswer ? 'ok' : 'no'}`;
+  document.getElementById(`q-${qid}`).classList.add(correctAnswer ? 'answered' : 'wrong-ans');
+  if (correctAnswer) addScore(8);
+  if (Object.keys(finalAnswersGiven).length >= finalQuestions.length) {
+    document.getElementById('btn-submit-final').disabled = false;
+  }
+}
+function submitFinal() {
+  const correct = Object.values(finalAnswersGiven).filter(Boolean).length;
+  const total = finalQuestions.length;
+  const pct = Math.round((correct/total)*100);
+  let grade, emoji, msg;
+  if (pct >= 90) { grade='Science Explorer Expert!'; emoji='🏆'; msg='Outstanding! You are a real scientist!'; }
+  else if (pct >= 70) { grade='Science Explorer!'; emoji='🌟'; msg='Well done! You understand science really well!'; }
+  else if (pct >= 50) { grade='Junior Explorer'; emoji='🔬'; msg='Good effort! Keep practising and you will master it!'; }
+  else { grade='Explorer in Training'; emoji='📚'; msg='Keep studying! Every scientist starts as a learner.'; }
+  document.getElementById('results-content').innerHTML = `
+    <div style="max-width:600px;margin:0 auto;padding:40px 20px;">
+      <div class="results-trophy">${emoji}</div>
+      <div class="results-title">${grade}</div>
+      <div class="results-sub">${msg}</div>
+      <div class="score-big">
+        <div class="score-num">${correct}</div>
+        <div class="score-den">/ ${total}</div>
+        <div class="score-label">Questions Correct · ${pct}%</div>
+      </div>
+      <div style="font-size:20px;font-weight:700;color:var(--sun-light);margin-bottom:16px;">Total Score: ${state.score} ⭐</div>
+      <div class="badges-earned">
+        <div class="badge-result"><div class="br-icon">💪</div><div class="br-name">Movement<br>Expert</div></div>
+        <div class="badge-result"><div class="br-icon">🦎</div><div class="br-name">Animal<br>Detective</div></div>
+        <div class="badge-result"><div class="br-icon">🦠</div><div class="br-name">Disease<br>Hunter</div></div>
+      </div>
+      <div style="margin-bottom:24px;">
+        <div style="background:rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:20px;color:rgba(255,255,255,0.8);font-size:15px;">
+          <div style="font-weight:700;margin-bottom:12px;color:white;">📋 Topic Results:</div>
+          ${getTopicSummary()}
+        </div>
+      </div>
+      <button class="btn-restart" onclick="restartGame()">🔄 Play Again!</button>
+    </div>
+  `;
+  showScreen('screen-results');
+  updateProgressAll(100);
+}
+function getTopicSummary() {
+  const topics = {};
+  finalQuestions.forEach(q => {
+    if (!topics[q.topic]) topics[q.topic] = { correct:0, total:0 };
+    topics[q.topic].total++;
+    if (finalAnswersGiven[q.id]) topics[q.topic].correct++;
+  });
+  return Object.entries(topics).map(([t,d]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.1);">${t}<strong>${d.correct}/${d.total}</strong></div>`).join('');
+}
+function updateProgressAll(val) {
+  document.querySelectorAll('[id^="progress-fill"]').forEach(el => el.style.width = val+'%');
+}
+function restartGame() {
+  state = { score:0, warmupDone:false, m1Done:false, m2Done:false, m3Done:false, armBendCount:0, armStraightCount:0, discoveredMuscles:false, discoveredSkeleton:false, discoveredDisease:false, healthClicked:0, germRevealed:false, behaviourClicked:0, medicineRevealed:false, selectedAnimal:null, sortedAnimals:0, sortRequired:6, finalAnswers:{}, finalTotal:15, badges:[false,false,false], predictionsDone:{'1':false,'2':false}, warmupAnswers:0, warmupTotal:3 };
+  finalAnswersGiven = {};
+  animalClicked = 0;
+  healthClickCount = 0;
+  infectionLevel = 20;
+  behaviourClickCount = 0;
+  selectedSortAnimal = null;
+  armAngle = 0;
+  document.querySelectorAll('.screen').forEach(s => { s.querySelectorAll('[id]').forEach(el => { if (el.innerHTML !== undefined && !el.id.match(/^(screen|btn-|badge-|progress-|score-)/)) { /* reset */ } }); });
+  // Full reset
+  ['warmup-questions','health-scenarios','mystery-animals','vertebrate-groups','sort-pool','sort-vert-items','sort-invert-items','behaviour-grid','final-questions','results-content'].forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML=''; });
+  ['btn-warmup-next','btn-m1-next','btn-m2-next','btn-m3-next','btn-submit-final'].forEach(id => { const el = document.getElementById(id); if(el) el.disabled=true; });
+  ['discovery-muscles','discovery-skeleton','discovery-disease'].forEach(id => { const el = document.getElementById(id); if(el) { el.classList.add('hidden'); el.classList.remove('fade-in'); } });
+  document.getElementById('germ-revealed')?.classList.add('hidden');
+  document.getElementById('btn-reveal-germs').style.display='';
+  document.getElementById('result-a')?.classList.add('hidden');
+  document.getElementById('result-b')?.classList.add('hidden');
+  document.getElementById('btn-med-reveal').style.display='';
+  animateArm(0);
+  updateMuscleState('relaxed','relaxed');
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
